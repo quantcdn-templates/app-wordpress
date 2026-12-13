@@ -32,7 +32,7 @@ jobs:
       # A failure on one PHP line must not cancel the others.
       fail-fast: false
       matrix:
-        php_version: ['7.4-dev', '8.2-dev', '8.3-dev', '8.4-dev']
+        php_version: ['7.4-dev', '8.2-dev', '8.3-dev', '8.4-dev', '8.5-dev']
         include:
           - php_version: '7.4-dev'
             is_default: false
@@ -41,6 +41,8 @@ jobs:
           - php_version: '8.3-dev'
             is_default: true
           - php_version: '8.4-dev'
+            is_default: false
+          - php_version: '8.5-dev'
             is_default: false
 
     steps:
@@ -169,7 +171,7 @@ jobs:
         run: |
           # Start a test container for HTTP testing
           docker run -d --name test-wordpress-php${{ matrix.php_version }} \
-            -p 808${{ contains(matrix.php_version, '7.4') && '1' || contains(matrix.php_version, '8.2') && '2' || contains(matrix.php_version, '8.3') && '3' || '4' }}:80 \
+            -p 808${{ contains(matrix.php_version, '7.4') && '1' || contains(matrix.php_version, '8.2') && '2' || contains(matrix.php_version, '8.3') && '3' || contains(matrix.php_version, '8.4') && '4' || '5' }}:80 \
             -e WORDPRESS_DB_HOST=localhost \
             -e WORDPRESS_DB_NAME=wordpress \
             -e WORDPRESS_DB_USER=root \
@@ -180,7 +182,7 @@ jobs:
           sleep 15
 
           # Test that Apache is serving responses (database error is expected)
-          PORT=808${{ contains(matrix.php_version, '7.4') && '1' || contains(matrix.php_version, '8.2') && '2' || contains(matrix.php_version, '8.3') && '3' || '4' }}
+          PORT=808${{ contains(matrix.php_version, '7.4') && '1' || contains(matrix.php_version, '8.2') && '2' || contains(matrix.php_version, '8.3') && '3' || contains(matrix.php_version, '8.4') && '4' || '5' }}
           curl -s -o /dev/null -w "%{http_code}" http://localhost:$PORT | grep -E "^(200|500|302)$" || exit 1
 
           # Clean up
