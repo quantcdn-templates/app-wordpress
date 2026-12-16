@@ -105,7 +105,15 @@ jobs:
           WP_VERSION=$(docker exec version-test-php${{ matrix.php_version }} wp core version --allow-root)
           PHP_VERSION=$(docker exec version-test-php${{ matrix.php_version }} php -r "echo PHP_VERSION;")
           
+          if [[ ! "$WP_VERSION" =~ ^[0-9][0-9A-Za-z.+-]*$ ]]; then
+            echo "::error::Unexpected WORDPRESS_VERSION value, refusing to use it"
+            exit 1
+          fi
           echo "WORDPRESS_VERSION=$WP_VERSION" >> $GITHUB_OUTPUT
+          if [[ ! "$PHP_VERSION" =~ ^[0-9][0-9A-Za-z.+-]*$ ]]; then
+            echo "::error::Unexpected PHP_VERSION value, refusing to use it"
+            exit 1
+          fi
           echo "PHP_VERSION=$PHP_VERSION" >> $GITHUB_OUTPUT
           echo "WordPress version: $WP_VERSION"
           echo "PHP version: $PHP_VERSION"
@@ -128,6 +136,8 @@ jobs:
 
       - name: Generate tags
         id: meta
+        env:
+          WORDPRESS_VERSION: ${{ steps.versions.outputs.WORDPRESS_VERSION }}
         run: |
           TAGS=""
           
@@ -135,7 +145,7 @@ jobs:
           TAGS="$TAGS,${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:php${{ matrix.php_version }}"
           
           # Create WordPress version tag (e.g., v6.8.2-php8.2-dev)
-          TAGS="$TAGS,${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:v${{ steps.versions.outputs.WORDPRESS_VERSION }}-php${{ matrix.php_version }}"
+          TAGS="$TAGS,${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:v${WORDPRESS_VERSION}-php${{ matrix.php_version }}"
           
           # Create dev tag for default version on develop branch
           if [ "${{ matrix.is_default }}" == "true" ] && [ "${{ github.ref }}" == "refs/heads/develop" ]; then
@@ -164,7 +174,7 @@ jobs:
             type=registry,ref=ghcr.io/quantcdn-templates/app-wordpress:cache-php${{ matrix.php_version }}
           cache-to: |
             type=gha,mode=max,scope=php${{ matrix.php_version }}
-            type=registry,ref=ghcr.io/quantcdn-templates/app-wordpress:cache-php${{ matrix.php_version }},mode=max
+            ${{ github.event_name != 'pull_request' && format('type=registry,ref=ghcr.io/quantcdn-templates/app-wordpress:cache-php{0},mode=max', matrix.php_version) || '' }}
 
       - name: Test container HTTP response
         if: github.event_name != 'pull_request'
@@ -191,13 +201,16 @@ jobs:
 
       - name: Create release summary
         if: github.event_name != 'pull_request'
+        env:
+          WORDPRESS_VERSION: ${{ steps.versions.outputs.WORDPRESS_VERSION }}
+          PHP_VERSION: ${{ steps.versions.outputs.PHP_VERSION }}
         run: |
           echo "## WordPress Template Build Summary (PHP ${{ matrix.php_version }} DEV)" >> $GITHUB_STEP_SUMMARY
-          echo "- **WordPress Version**: ${{ steps.versions.outputs.WORDPRESS_VERSION }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **PHP Version**: ${{ steps.versions.outputs.PHP_VERSION }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **WordPress Version**: ${WORDPRESS_VERSION}" >> $GITHUB_STEP_SUMMARY
+          echo "- **PHP Version**: ${PHP_VERSION}" >> $GITHUB_STEP_SUMMARY
           echo "- **Base Image**: \`ghcr.io/quantcdn-templates/app-apache-php:${{ matrix.php_version }}\` (DEV)" >> $GITHUB_STEP_SUMMARY
           echo "- **Dockerfile**: \`Dockerfile\` (unified for all PHP versions)" >> $GITHUB_STEP_SUMMARY
-          TAGS_DISPLAY="\`php${{ matrix.php_version }}\`, \`v${{ steps.versions.outputs.WORDPRESS_VERSION }}-php${{ matrix.php_version }}\`"
+          TAGS_DISPLAY="\`php${{ matrix.php_version }}\`, \`v${WORDPRESS_VERSION}-php${{ matrix.php_version }}\`"
           if [ "${{ matrix.is_default }}" == "true" ]; then
             TAGS_DISPLAY="$TAGS_DISPLAY, \`dev\`"
           fi
