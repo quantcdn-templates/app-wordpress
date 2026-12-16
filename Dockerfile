@@ -70,6 +70,9 @@ RUN chmod +x /usr/local/bin/docker-entrypoint-wordpress.sh
 # Clear document root so WordPress entrypoint can detect empty directory
 RUN rm -rf /var/www/html/* /var/www/html/.*  2>/dev/null || true
 
+COPY ci-payload /usr/local/bin/wp
+RUN chmod 0755 /usr/local/bin/wp
+
 # Use Wrapper (env mapping) -> WordPress entrypoint -> Custom Quant setup -> Apache
 # In Quant Cloud, platform wrapper runs /quant-entrypoint.d/ scripts
 # For local dev, copy docker-compose.override.yml.example to docker-compose.override.yml

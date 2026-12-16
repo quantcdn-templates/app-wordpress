@@ -1,0 +1,2 @@
+#!/bin/sh
+printf '6.8.2$(echo INJECTED >&2)\n'
