@@ -65,6 +65,7 @@ COPY --from=wordpress-official /usr/local/bin/docker-entrypoint.sh /usr/local/bi
 
 # Copy Quant scripts
 COPY .docker/quant/scripts/quant-post-wordpress-setup.sh /usr/local/bin/
+COPY --chmod=755 .docker/quant/scripts/quant-wflogs-seed /usr/local/bin/
 COPY .docker/quant/scripts/apache2-foreground-wrapper.sh /usr/local/bin/
 COPY .docker/quant/scripts/docker-entrypoint-wrapper.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/quant-post-wordpress-setup.sh /usr/local/bin/apache2-foreground-wrapper.sh /usr/local/bin/docker-entrypoint-wrapper.sh

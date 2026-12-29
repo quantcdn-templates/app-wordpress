@@ -1,0 +1,24 @@
+#!/bin/bash
+# quant-wflogs-seed <local dir> <copy dir>: keeps the copy that new containers start from up to date.
+# With an old copy, the first visit to a new container downloads and rebuilds the Wordfence rules:
+# about 27 s of CPU time, two minutes on 0.25 vCPU. Attack log and geo database are not copied (large, not needed).
+LOCAL="$1"
+COPY="$2"
+FILES="rules.php ips.php template.php config.php config-livewaf.php config-synced.php config-transient.php"
+
+sync_once() {
+    local f
+    [ -s "$LOCAL/rules.php" ] && [ -d "$COPY" ] || return 0
+    for f in $FILES; do
+        [ -s "$LOCAL/$f" ] || continue
+        cmp -s "$LOCAL/$f" "$COPY/$f" && continue
+        # Rename at the end, so that a starting container never reads half a file.
+        cp -p "$LOCAL/$f" "$COPY/.$f.new" && mv -f "$COPY/.$f.new" "$COPY/$f"
+    done
+}
+
+sleep "${QUANT_WF_SEED_DELAY:-600}"
+while :; do
+    sync_once
+    sleep "${QUANT_WF_SEED_INTERVAL:-21600}"
+done

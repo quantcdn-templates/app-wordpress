@@ -52,6 +52,8 @@ if [ -d "$WFLOGS" ] || [ -L "$WFLOGS" ]; then
             echo "✅ wflogs local target created for this container (${LOCAL})"
         fi
         chown -R www-data:www-data "$LOCAL" 2>/dev/null || true
+        # Keep the backup fresh: the next container starts from it (see the script).
+        quant-wflogs-seed "$LOCAL" "$BACKUP" </dev/null >/dev/null 2>&1 &
     elif [ "$QUANT_WF_LOCAL_WFLOGS" = "0" ] && [ -L "$WFLOGS" ]; then
         # Explicitly disabled: revert so Wordfence writes to the volume again.
         rm -f "$WFLOGS"
