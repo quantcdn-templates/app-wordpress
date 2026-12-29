@@ -88,6 +88,9 @@ jobs:
       - name: Test the WordPress core update script
         run: sh tests/wordpress-core-update.sh
 
+      - name: Test the Wordfence rules refresh
+        run: sh tests/wflogs-seed.sh
+
       - name: Log in to Container Registry
         uses: docker/login-action@v4
         with:
