@@ -7,3 +7,7 @@
 /var/www/html/wp-content/cache
 /var/www/html/wp-content/et-cache
 /var/www/html/wp-content/uploads
+; WordPress creates this file during an update and removes it after. When it is
+; cached, enable_file_override makes file_exists() true after the removal, and
+; the site keeps the maintenance page for up to 10 minutes.
+/var/www/html/.maintenance
