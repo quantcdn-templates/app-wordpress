@@ -134,6 +134,9 @@ jobs:
             -v "$PWD/tests:/tests:ro" \
             temp-build:latest /tests/quant-include-host.sh
 
+      - name: Test that the maintenance page ends with an update
+        run: bash tests/maintenance-file.sh temp-build:latest
+
       - name: Generate tags
         id: meta
         env:
